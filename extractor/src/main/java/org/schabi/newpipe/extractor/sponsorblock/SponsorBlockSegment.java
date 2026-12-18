@@ -10,6 +10,8 @@ public class SponsorBlockSegment implements Serializable {
     public double endTime;
     public SponsorBlockCategory category;
     public SponsorBlockAction action;
+    /** Chapter title, only set for the chapter category. */
+    public String description = "";
     public List<SponsorBlockSegment> chain;
 
     public SponsorBlockSegment(final String uuid, final double startTime, final double endTime,

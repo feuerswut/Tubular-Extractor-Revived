@@ -69,6 +69,13 @@ public final class SponsorBlockExtractorHelper {
             categoryParamList.add(SponsorBlockCategory.FILLER.getApiName());
         }
 
+        if (apiSettings.includeExclusiveAccessCategory) {
+            categoryParamList.add(SponsorBlockCategory.EXCLUSIVE_ACCESS.getApiName());
+        }
+        if (apiSettings.includeChapterCategory) {
+            categoryParamList.add(SponsorBlockCategory.CHAPTER.getApiName());
+        }
+
         if (categoryParamList.size() == 0) {
             return new SponsorBlockSegment[0];
         }
@@ -76,7 +83,7 @@ public final class SponsorBlockExtractorHelper {
         final String categoryParams = Utils.encodeUrlUtf8(
                 "[\"" + String.join("\",\"", categoryParamList) + "\"]");
 
-        final String actionParams = Utils.encodeUrlUtf8("[\"skip\",\"poi\"]");
+        final String actionParams = Utils.encodeUrlUtf8("[\"skip\",\"poi\",\"full\",\"chapter\"]");
 
         final String videoIdHash;
         try {
@@ -132,11 +139,16 @@ public final class SponsorBlockExtractorHelper {
                 final String category = jObj2.getString("category");
                 final String action = jObj2.getString("actionType");
 
-                final SponsorBlockSegment sponsorBlockSegment =
-                        new SponsorBlockSegment(uuid, startTime, endTime,
-                                SponsorBlockCategory.fromApiName(category),
-                                SponsorBlockAction.fromApiName(action));
-                result.add(sponsorBlockSegment);
+                try {
+                    final SponsorBlockSegment sponsorBlockSegment =
+                            new SponsorBlockSegment(uuid, startTime, endTime,
+                                    SponsorBlockCategory.fromApiName(category),
+                                    SponsorBlockAction.fromApiName(action));
+                    sponsorBlockSegment.description = jObj2.getString("description", "");
+                    result.add(sponsorBlockSegment);
+                } catch (final IllegalArgumentException e) {
+                    // category or action this version does not know: ignore the segment
+                }
             }
         }
 

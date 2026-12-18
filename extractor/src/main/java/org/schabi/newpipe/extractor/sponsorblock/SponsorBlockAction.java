@@ -2,7 +2,9 @@ package org.schabi.newpipe.extractor.sponsorblock;
 
 public enum SponsorBlockAction {
     SKIP("skip"),
-    POI("poi");
+    POI("poi"),
+    FULL("full"),
+    CHAPTER("chapter");
 
     private final String apiName;
 
@@ -16,6 +18,10 @@ public enum SponsorBlockAction {
                 return SponsorBlockAction.SKIP;
             case "poi":
                 return SponsorBlockAction.POI;
+            case "full":
+                return SponsorBlockAction.FULL;
+            case "chapter":
+                return SponsorBlockAction.CHAPTER;
             default:
                 throw new IllegalArgumentException("Invalid API name");
         }

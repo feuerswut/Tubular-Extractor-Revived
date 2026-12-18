@@ -10,6 +10,8 @@ public enum SponsorBlockCategory {
     NON_MUSIC("music_offtopic"),
     PREVIEW("preview"),
     FILLER("filler"),
+    EXCLUSIVE_ACCESS("exclusive_access"),
+    CHAPTER("chapter"),
     PENDING("pending");
 
     private final String apiName;
@@ -38,6 +40,10 @@ public enum SponsorBlockCategory {
                 return SponsorBlockCategory.PREVIEW;
             case "filler":
                 return SponsorBlockCategory.FILLER;
+            case "exclusive_access":
+                return SponsorBlockCategory.EXCLUSIVE_ACCESS;
+            case "chapter":
+                return SponsorBlockCategory.CHAPTER;
             default:
                 throw new IllegalArgumentException("Invalid API name");
         }
