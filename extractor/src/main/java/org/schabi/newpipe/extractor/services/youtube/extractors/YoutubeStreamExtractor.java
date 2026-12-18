@@ -71,6 +71,7 @@ import org.schabi.newpipe.extractor.services.youtube.YoutubeMetaInfoHelper;
 import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper;
 import org.schabi.newpipe.extractor.services.youtube.YoutubeStreamHelper;
 import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeChannelLinkHandlerFactory;
+import org.schabi.newpipe.extractor.stream.AiContentLabel;
 import org.schabi.newpipe.extractor.stream.AudioStream;
 import org.schabi.newpipe.extractor.stream.DeliveryMethod;
 import org.schabi.newpipe.extractor.stream.Description;
@@ -104,6 +105,12 @@ import javax.annotation.Nullable;
 
 public class YoutubeStreamExtractor extends StreamExtractor {
 
+    /**
+     * Help article YouTube links from its "altered or synthetic content" / "made with AI"
+     * disclosure, in every interface language. Other "How this was made" sections
+     * (e.g. auto-dubbing) link to different articles.
+     */
+    private static final String AI_DISCLOSURE_HELP_ARTICLE = "answer/15447836";
     private static final String PREMIERED = "Premiered ";
     private static final String PREMIERED_ON = "Premiered on ";
     private static final String FORMATS = "formats";
@@ -1451,6 +1458,52 @@ public class YoutubeStreamExtractor extends StreamExtractor {
     @Override
     public String getCategory() {
         return playerMicroFormatRenderer.getString("category", "");
+    }
+
+    @Nullable
+    private JsonObject findAiDisclosureSection() {
+        if (nextResponse == null) {
+            return null;
+        }
+        return nextResponse.getArray("engagementPanels")
+                .streamAsJsonObjects()
+                .map(panel -> panel.getObject("engagementPanelSectionListRenderer")
+                        .getObject("content")
+                        .getObject("structuredDescriptionContentRenderer")
+                        .getArray("items"))
+                .flatMap(JsonArray::streamAsJsonObjects)
+                .filter(item -> item.has("howThisWasMadeSectionViewModel"))
+                .map(item -> item.getObject("howThisWasMadeSectionViewModel"))
+                .filter(section -> JsonWriter.string(section)
+                        .contains(AI_DISCLOSURE_HELP_ARTICLE))
+                .findFirst()
+                .orElse(null);
+    }
+
+    @Nonnull
+    @Override
+    public AiContentLabel getAiContentLabel() {
+        if (nextResponse == null || !nextResponse.has("engagementPanels")) {
+            return AiContentLabel.UNKNOWN;
+        }
+        return findAiDisclosureSection() != null
+                ? AiContentLabel.ALTERED_OR_SYNTHETIC
+                : AiContentLabel.NOT_LABELED;
+    }
+
+    @Nonnull
+    @Override
+    public String getAiContentLabelText() {
+        final JsonObject section = findAiDisclosureSection();
+        if (section == null) {
+            return "";
+        }
+        final String header = section.getString("bodyHeader", "");
+        if (!isNullOrEmpty(header)) {
+            return header;
+        }
+        final String body = section.getObject("bodyText").getString("content", "");
+        return body == null ? "" : body;
     }
 
     @Nonnull

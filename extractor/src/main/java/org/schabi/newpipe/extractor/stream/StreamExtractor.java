@@ -507,6 +507,28 @@ public abstract class StreamExtractor extends Extractor {
     }
 
     /**
+     * Whether the platform labels this stream as AI-generated / "altered or synthetic content".
+     * Services which do not expose such a label return {@link AiContentLabel#UNKNOWN}.
+     *
+     * @return the platform-provided AI content label
+     */
+    @Nonnull
+    public AiContentLabel getAiContentLabel() throws ParsingException {
+        return AiContentLabel.UNKNOWN;
+    }
+
+    /**
+     * The text of the platform-provided AI content label, as shown to the user
+     * (e.g. "Altered or synthetic content"), or an empty string.
+     *
+     * @return the label text or an empty string
+     */
+    @Nonnull
+    public String getAiContentLabelText() throws ParsingException {
+        return "";
+    }
+
+    /**
      * The name of the licence of the stream.
      * If the licence is not available you can simply return an empty string.
      *

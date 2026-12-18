@@ -346,6 +346,12 @@ public class StreamInfo extends Info {
             streamInfo.addError(e);
         }
         try {
+            streamInfo.setAiContentLabel(extractor.getAiContentLabel());
+            streamInfo.setAiContentLabelText(extractor.getAiContentLabelText());
+        } catch (final Exception e) {
+            streamInfo.addError(e);
+        }
+        try {
             streamInfo.setLicence(extractor.getLicence());
         } catch (final Exception e) {
             streamInfo.addError(e);
@@ -440,6 +446,8 @@ public class StreamInfo extends Info {
     private String host = "";
     private StreamExtractor.Privacy privacy;
     private String category = "";
+    private AiContentLabel aiContentLabel = AiContentLabel.UNKNOWN;
+    private String aiContentLabelText = "";
     private String licence = "";
     private String supportInfo = "";
     private Locale language = null;
@@ -733,6 +741,22 @@ public class StreamInfo extends Info {
 
     public void setCategory(final String category) {
         this.category = category;
+    }
+
+    public AiContentLabel getAiContentLabel() {
+        return this.aiContentLabel;
+    }
+
+    public void setAiContentLabel(final AiContentLabel aiContentLabel) {
+        this.aiContentLabel = aiContentLabel;
+    }
+
+    public String getAiContentLabelText() {
+        return this.aiContentLabelText;
+    }
+
+    public void setAiContentLabelText(final String aiContentLabelText) {
+        this.aiContentLabelText = aiContentLabelText;
     }
 
     public String getLicence() {
