@@ -376,6 +376,59 @@ public class YoutubeCommentsExtractor extends CommentsExtractor {
         // @formatter:on
 
         ajaxJson = getJsonPostResponse("next", ajaxBody, localization);
+
+        if (isSortNewestFirst()) {
+            final String newestToken = findSortToken(ajaxJson, 1);
+            if (newestToken != null) {
+                final byte[] sortedBody = JsonWriter.string(
+                                prepareDesktopJsonBuilder(localization,
+                                        getExtractorContentCountry())
+                                        .value("continuation", newestToken)
+                                        .done())
+                        .getBytes(StandardCharsets.UTF_8);
+                ajaxJson = getJsonPostResponse("next", sortedBody, localization);
+            }
+        }
+    }
+
+    /**
+     * Finds the continuation token of an entry of the comment sort menu.
+     *
+     * @param response the first comments response
+     * @param index    0 for top comments, 1 for newest first
+     * @return the token or null if the sort menu is missing
+     */
+    @Nullable
+    private static String findSortToken(final JsonObject response, final int index) {
+        final JsonArray endpoints = response.getArray("onResponseReceivedEndpoints");
+        for (final Object endpoint : endpoints) {
+            if (!(endpoint instanceof JsonObject)) {
+                continue;
+            }
+            final JsonArray items = ((JsonObject) endpoint)
+                    .getObject("reloadContinuationItemsCommand")
+                    .getArray("continuationItems");
+            for (final Object item : items) {
+                if (!(item instanceof JsonObject)) {
+                    continue;
+                }
+                final JsonArray subMenu = ((JsonObject) item)
+                        .getObject("commentsHeaderRenderer")
+                        .getObject("sortMenu")
+                        .getObject("sortFilterSubMenuRenderer")
+                        .getArray("subMenuItems");
+                if (subMenu.size() > index) {
+                    final String token = subMenu.getObject(index)
+                            .getObject("serviceEndpoint")
+                            .getObject("continuationCommand")
+                            .getString("token");
+                    if (token != null && !token.isEmpty()) {
+                        return token;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /**

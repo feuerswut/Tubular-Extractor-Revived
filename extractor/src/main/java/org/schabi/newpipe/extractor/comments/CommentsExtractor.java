@@ -9,6 +9,22 @@ import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler;
 import javax.annotation.Nonnull;
 
 public abstract class CommentsExtractor extends ListExtractor<CommentsInfoItem> {
+    private static volatile boolean sortNewestFirst = false;
+
+    /**
+     * Sets whether comments are requested newest first instead of top comments first.
+     * Only used by services that support sorting (YouTube); read when the first page is fetched.
+     *
+     * @param newestFirst true for newest first, false for top comments
+     */
+    public static void setSortNewestFirst(final boolean newestFirst) {
+        sortNewestFirst = newestFirst;
+    }
+
+    public static boolean isSortNewestFirst() {
+        return sortNewestFirst;
+    }
+
 
     public CommentsExtractor(final StreamingService service, final ListLinkHandler uiHandler) {
         super(service, uiHandler);
