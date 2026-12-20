@@ -25,17 +25,16 @@ public final class ReturnYouTubeDislikeExtractorHelper {
             return null;
         }
 
-        final String url = apiSettings.apiUrl + "votes?videoId=" + streamInfo.getId();
+        final String path = "votes?videoId=" + streamInfo.getId();
 
         JsonObject response = null;
 
-        try {
-            final String responseBody =
-                    NewPipe.getDownloader().get(url).responseBody();
-
-            response = JsonParser.object().from(responseBody);
-        } catch (ReCaptchaException | IOException | JsonParserException e) {
-            // ignored
+        // Try the caching proxy first (if configured), then the regular API.
+        if (apiSettings.proxyApiUrl != null && !apiSettings.proxyApiUrl.isEmpty()) {
+            response = fetch(apiSettings.proxyApiUrl + path);
+        }
+        if (response == null) {
+            response = fetch(apiSettings.apiUrl + path);
         }
 
         if (response == null) {
@@ -49,5 +48,18 @@ public final class ReturnYouTubeDislikeExtractorHelper {
         final boolean deleted = response.getBoolean("deleted", false);
 
         return new ReturnYouTubeDislikeInfo(likes, dislikes, rating, viewCount, deleted);
+    }
+
+    private static JsonObject fetch(final String url) {
+        try {
+            final org.schabi.newpipe.extractor.downloader.Response res =
+                    NewPipe.getDownloader().get(url);
+            if (res.responseCode() != 200) {
+                return null;
+            }
+            return JsonParser.object().from(res.responseBody());
+        } catch (ReCaptchaException | IOException | JsonParserException | RuntimeException e) {
+            return null;
+        }
     }
 }
