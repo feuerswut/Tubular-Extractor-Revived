@@ -93,7 +93,8 @@ public class StreamInfo extends Info {
             @Nullable final ReturnYouTubeDislikeApiSettings returnYouTubeDislikeApiSettings)
             throws IOException, ExtractionException {
         ExtractorLogger.d(TAG, "getInfo({url})", url);
-        return getInfo(NewPipe.getServiceByUrl(url), url, sponsorBlockApiSettings, returnYouTubeDislikeApiSettings);
+        return getInfo(NewPipe.getServiceByUrl(url), url, sponsorBlockApiSettings,
+                returnYouTubeDislikeApiSettings);
     }
 
     public static StreamInfo getInfo(
@@ -103,7 +104,8 @@ public class StreamInfo extends Info {
             @Nullable final ReturnYouTubeDislikeApiSettings returnYouTubeDislikeApiSettings)
             throws IOException, ExtractionException {
         ExtractorLogger.d(TAG, "getInfo({service},{url})", service, url);
-        return getInfo(service.getStreamExtractor(url), sponsorBlockApiSettings, returnYouTubeDislikeApiSettings);
+        return getInfo(service.getStreamExtractor(url), sponsorBlockApiSettings,
+                returnYouTubeDislikeApiSettings);
     }
 
     public static StreamInfo getInfo(
@@ -121,7 +123,8 @@ public class StreamInfo extends Info {
 
             if (sponsorBlockApiSettings != null) {
                 final SponsorBlockSegment[] sponsorBlockSegments =
-                        SponsorBlockExtractorHelper.getSegments(streamInfo, sponsorBlockApiSettings);
+                        SponsorBlockExtractorHelper.getSegments(streamInfo,
+                                sponsorBlockApiSettings);
                 streamInfo.setSponsorBlockSegments(sponsorBlockSegments);
             }
 
@@ -839,7 +842,7 @@ public class StreamInfo extends Info {
 
     public void setSponsorBlockSegments(final SponsorBlockSegment[] sponsorBlockSegments) {
         this.sponsorBlockSegments.clear();
-        for (SponsorBlockSegment segment : sponsorBlockSegments) {
+        for (final SponsorBlockSegment segment : sponsorBlockSegments) {
             segment.chain.clear();
         }
 
@@ -847,15 +850,16 @@ public class StreamInfo extends Info {
         int i = 0;
         while (i < sponsorBlockSegments.length) {
             // look at all after and see if there are chains
-            List<SponsorBlockSegment> chain = new ArrayList<>();
+            final List<SponsorBlockSegment> chain = new ArrayList<>();
             chain.add(sponsorBlockSegments[i]);
 
             for (int j = i + 1; j < sponsorBlockSegments.length; j++) {
-                if (sponsorBlockSegments[j].startTime < chain.get(chain.size() - 1).endTime + 1000) {
+                if (sponsorBlockSegments[j].startTime
+                        < chain.get(chain.size() - 1).endTime + 1000) {
                     // if start of this segment is within 1000 ms of the end of prev segment
                     chain.add(sponsorBlockSegments[j]);
                 } else {
-                    for (SponsorBlockSegment segment : chain) {
+                    for (final SponsorBlockSegment segment : chain) {
                         segment.chain.addAll(chain);
                     }
                     break;
@@ -894,8 +898,8 @@ public class StreamInfo extends Info {
         return rydInfo;
     }
 
-    public void setReturnYouTubeDislikeInfo(final @Nullable ReturnYouTubeDislikeInfo rydInfo) {
-        this.rydInfo = rydInfo;
+    public void setReturnYouTubeDislikeInfo(final @Nullable ReturnYouTubeDislikeInfo info) {
+        this.rydInfo = info;
     }
 
     public boolean hasLiveChat() {
